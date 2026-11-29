@@ -92,3 +92,144 @@ This addendum preserves the approved MVP v1.0 baseline and records the Owner's l
 - Seller profile currently contains only public name and location label.
 - Live database connectivity and end-to-end registration persistence have not yet been proven against the user's deployed runtime.
 - No verified map experience or coordinate-backed map discovery is present in the reviewed MVP implementation.
+
+---
+
+## Owner strategy decision addendum — regional integrated commerce platform
+
+**Controlled scope addendum:** SOM-STRATEGY-ADD-002  
+**Version:** 1.2  
+**Decision date:** 2026-11-29  
+**Decision status:** OWNER-APPROVED PRODUCT DIRECTION  
+**Implementation status:** ROADMAP ONLY — NOT A CLAIM OF IMPLEMENTATION OR RELEASE AUTHORIZATION
+
+This addendum records the Owner's decisions:
+- **Geographic ambition:** South Omo first, then expansion across South Ethiopia. Nationwide and East African expansion are not part of this approved geographic ambition.
+- **Flagship differentiation:** all three pillars are approved as one integrated platform: (1) livestock and pastoral commerce, (2) agriculture and wholesale exchange, and (3) market intelligence and AI.
+
+This addendum changes the long-term product direction only. It does not reopen or silently change the frozen A1/A2 decisions, MVP v1.0 scope, existing implementation contracts, or phase gates. Where this addendum adds future capabilities that were previously excluded from MVP, they remain later-phase work and must not be represented as already implemented.
+
+### 1. Product positioning
+
+South Omo Market is to become the trusted regional digital trading and market-information platform for South Omo, with a measured expansion path into South Ethiopia. It is not intended to be a generic national classifieds clone or a logistics fleet.
+
+The product will combine local market discovery, trusted buyer/seller workflows, pastoral livestock trade, agricultural supply, wholesale purchasing, and evidence-grounded market intelligence in one account, catalogue, locality, market-calendar, inquiry, moderation, and analytics ecosystem.
+
+### 2. Three integrated flagship pillars
+
+#### Pillar A — Livestock and pastoral commerce
+
+Future capabilities:
+- Structured livestock listings for relevant species and trade units.
+- Seller-provided animal details such as species, breed/type, sex, age range, quantity, asking price and locality.
+- Optional inspection and ownership-evidence workflows with restricted access to sensitive documents.
+- Buyer inquiries, negotiated terms, collection arrangements and transport coordination.
+- Animal-health or ownership claims must be clearly attributed to their source. Do not display a verified health, veterinary, ownership or regulatory badge without evidence from an authorized verifier.
+- Category activation requires legal and sector-specific review, animal-welfare safeguards, fraud controls and field validation.
+
+#### Pillar B — Agriculture and wholesale exchange
+
+Future capabilities:
+- Producer, cooperative, trader, wholesaler, bulk distributor and institutional-buyer workflows.
+- Produce and input listings with unit, grade/quality description, quantity, harvest/availability window, locality and minimum order.
+- Bulk buyer requests, supplier quotations, negotiated offers and repeat-order workflows.
+- Seasonal supply and demand views based on dated, attributable observations.
+- Product categories and regulated inputs remain subject to category-specific legal and safety review.
+
+#### Pillar C — Market intelligence and AI
+
+Future capabilities:
+- Market-specific price observations with product, grade, unit, currency, date/time, locality/market, source type and confidence/freshness metadata.
+- Historical price ranges and trends, market-day activity, supply availability and wholesale demand indicators.
+- Buyer/seller discovery assistance and natural-language questions about market schedules, listed supply and recorded prices.
+- AI responses must be grounded in stored listings or attributable observations, identify freshness and uncertainty, and say when evidence is unavailable. AI must not invent prices, seller availability, market schedules, certifications or completed transactions.
+- AI recommendations and forecasting require separate privacy, security, model-provider, cost and operational review. No paid model, data provider or external service is authorized by this roadmap decision.
+
+### 3. Shared platform capabilities
+
+The three pillars must reuse shared platform primitives rather than become separate applications:
+- One buyer/seller identity and role model, with distinct customer and seller/business profiles.
+- Shared category taxonomy, listing lifecycle, moderation, inquiry and dispute/report controls.
+- Shared locality, market directory, market-day calendar and optional map discovery.
+- Shared offline-first drafts, retryable synchronization, idempotency and conflict handling.
+- Shared trust, audit, consent, notification and administration controls.
+- Shared analytics with source provenance, access controls and clear measurement windows.
+
+Location remains user-controlled: manual locality selection must work without GPS; precise coordinates are optional and must not be inferred or collected without an explicit purpose and permission. Public listing locations should be approximate unless the seller deliberately chooses to publish a precise location.
+
+### 4. Delivery sequence — staged integration, not simultaneous scope expansion
+
+**Stage 0 — Complete the current marketplace foundation (existing A3):**
+- Finish reconciliation of the existing implementation branches and current-main baseline.
+- Complete buyer/customer profile and seller/business lifecycle, listing discovery and management, inquiries, moderation, market directory, localization, offline sync and administration.
+- Preserve existing six-character minimum password policy, Amharic-primary/English-secondary interface, cash/direct-seller settlement and all A2 architecture decisions.
+- Do not block the existing MVP on advanced AI, livestock certification, payment integrations or a delivery fleet.
+
+**Stage 1 — Establish trustworthy market data:**
+- Add a controlled market-price observation model and source/provenance rules.
+- Capture product, unit, market/locality, observation time, source type and confidence.
+- Deliver basic market reports and trend views before AI-generated interpretation.
+- Validate market-day schedules and price terminology with South Omo participants.
+
+**Stage 2 — Integrate agriculture and wholesale workflows:**
+- Add structured produce/input attributes, bulk quantities, minimum order, quote requests and supplier discovery.
+- Reuse the shared seller, buyer, inquiry, moderation and market-intelligence records.
+- Validate units, grades and seasonal terminology locally.
+
+**Stage 3 — Integrate livestock commerce:**
+- Add structured animal listing attributes, inspection/ownership evidence workflows, buyer requests and collection/transport coordination.
+- Apply sector-specific legal, animal-welfare, privacy, anti-fraud and professional-verification controls before enabling regulated claims or badges.
+
+**Stage 4 — Grounded market intelligence assistant:**
+- Add natural-language access to verified platform data, market schedules and attributed price observations.
+- Use explicit freshness, confidence and missing-data behavior.
+- Keep high-impact decisions and trade agreements under human control.
+
+These stages are product roadmap sequencing, not permission to bypass the existing A3/A4/A5 controls. Each implementation slice requires its own approved scope, migrations, tests and exact-HEAD evidence.
+
+### 5. Geographic expansion policy
+
+- **Pilot geography:** South Omo. Existing MVP focus on Koybe and Jinka remains the initial implementation/pilot baseline; the existing eight owner-provided market/day associations remain unchanged until field-verified.
+- **Regional expansion:** expand into additional South Ethiopia localities and markets only after South Omo pilot evidence demonstrates reliable market data, active local supply and demand, acceptable trust/safety outcomes, low-bandwidth usability, operational support and legal readiness.
+- Do not invent market coordinates, schedules, language translations or local trading rules. Add new locations through governed reference data and verified sources.
+- No nationwide or East African rollout is approved by this decision.
+
+### 6. Commercial model and profitability controls
+
+The long-term model may combine:
+- Free basic buyer and seller participation.
+- Optional merchant subscriptions for advanced inventory, team, reporting and business-management features.
+- Clearly labelled, auditable promoted listings and sponsored placements.
+- Wholesale/business subscriptions and paid market-intelligence reports where lawful and supported by reliable data.
+- Transparent fees for optional, successfully facilitated services.
+
+Do not charge small producers merely to publish a basic listing. Do not charge a transaction commission on cash/direct-seller trades unless completion can be reliably evidenced and the fee is disclosed and accepted. No wallet, escrow, lending, cryptocurrency, payment custody, delivery fleet, paid service or provider commitment is authorized by this addendum. Any payment-provider integration or commercial fee schedule remains separately gated by legal review, market validation and explicit Owner approval.
+
+### 7. Localization, privacy and operating constraints
+
+- Amharic remains the primary interface language and English the secondary language. This strategy decision does not add Maale translations or change the A2 language decision.
+- Retain low-cost Android and low-bandwidth/offline-first design as core requirements.
+- Use synthetic data in CI. Do not put real personal data into the existing Singapore-hosted test environment.
+- Ethiopia data-residency, privacy, retention/deletion, security, incident-response, sector-specific legal and backup/restore requirements remain release blockers until evidenced and accepted.
+- No new paid infrastructure, model provider, SMS/OTP provider, map tile provider or storage provider is authorized.
+
+### 8. Commercial and product success measures
+
+Measure durable marketplace activity rather than downloads or vanity counts:
+- Active buyers and active merchants by locality and market.
+- Quality listings, listing freshness and time-to-first-qualified-inquiry.
+- Inquiry-to-confirmed-trade rate where evidence is available.
+- Repeat buyers, repeat sellers and retention by cohort.
+- Wholesale quote response and fulfilment outcomes.
+- Coverage and freshness of attributable market-price observations.
+- Offline draft sync success, duplicate/conflict rate and low-bandwidth performance.
+- Report/dispute resolution time, fraud rate and verified-trust coverage.
+- Revenue by stream, contribution margin, merchant retention and affordability impact.
+
+### 9. Governance and phase-gate preservation
+
+- A1/A2 remain VERIFIED-CLOSED; frozen A2 `main` remains `1e0dc04d66b0b80b29ce81b28084c1d8211ce708`.
+- This document update is a roadmap decision record, not application implementation, A3 closure, A4 acceptance or A5 authorization.
+- Existing branches are preserved. No branch is created, merged, rebased or deleted by this addendum.
+- PR #1 remains open/draft/unmerged unless separately decided.
+- No production mutation, shared database migration, release signing, deployment, payment activation, paid-service commitment or commercial launch is authorized.
