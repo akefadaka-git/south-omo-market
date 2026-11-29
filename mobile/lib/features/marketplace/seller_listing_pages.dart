@@ -786,7 +786,7 @@ class _SellerProfileSetupPageState extends State<SellerProfileSetupPage> {
         CheckboxListTile(contentPadding: EdgeInsets.zero, value: _languages.contains('en'),
           onChanged: _busy ? null : (value) => setState(() {
             if (value == true) { _languages.add('en'); } else { _languages.remove('en'); }
-          }), title: const Text('English')),
+          }), title: Text(marketString(context, en: 'English', am: 'እንግሊዝኛ', mdy: ''))),
         _sectionTitle(marketString(context, en: 'Public map location', am: 'የሕዝብ የካርታ አካባቢ', mdy: '')),
         DropdownButtonFormField<String>(
           key: const Key('seller-business-location-visibility'),
@@ -807,10 +807,10 @@ class _SellerProfileSetupPageState extends State<SellerProfileSetupPage> {
         if (_locationVisibility == 'exact') ...[
           const SizedBox(height: 10),
           TextField(controller: _latitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-            decoration: const InputDecoration(labelText: 'Latitude')),
+            decoration: InputDecoration(labelText: marketString(context, en: 'Latitude', am: 'ኬክሮስ', mdy: ''))),
           const SizedBox(height: 8),
           TextField(controller: _longitude, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-            decoration: const InputDecoration(labelText: 'Longitude')),
+            decoration: InputDecoration(labelText: marketString(context, en: 'Longitude', am: 'ኬንትሮስ', mdy: ''))),
           CheckboxListTile(contentPadding: EdgeInsets.zero, value: _confirmExactLocation,
             onChanged: _busy ? null : (value) => setState(() => _confirmExactLocation = value ?? false),
             title: Text(marketString(context, en: 'I explicitly consent to publishing this exact business location.',
