@@ -3,10 +3,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter/services.dart';
 
 import '../../data/local_draft_store.dart';
 import '../../data/market_schedule_cache.dart';
 import '../../l10n/market_strings.dart';
+import '../../maps/market_map_launcher.dart';
 
 class MarketCalendarPage extends StatefulWidget {
   const MarketCalendarPage({
@@ -63,13 +65,13 @@ class _MarketCalendarPageState extends State<MarketCalendarPage> {
     if (mounted) setState(() { _loading = true; _error = null; _offline = false; });
     try {
       if (widget.apiBaseUrl.trim().isEmpty) {
-        throw Exception('The market schedule service is not configured.');
+        throw Exception(marketString(context, en: 'The market schedule service is not configured.', am: 'የገበያ መርሐ ግብር አገልግሎት አልተዋቀረም።', mdy: ''));
       }
       final response = await widget.client.get(
         Uri.parse('${widget.apiBaseUrl}/markets/schedule?lang=${Localizations.localeOf(context).languageCode}'),
       );
       if (response.statusCode != 200) {
-        throw Exception('The market schedule could not be loaded.');
+        throw Exception(marketString(context, en: 'The market schedule could not be loaded.', am: 'የገበያ መርሐ ግብሩን መጫን አልተቻለም።', mdy: ''));
       }
       final payload = jsonDecode(response.body) as Map<String, dynamic>;
       await _cache.saveMarketSchedule(payload);
@@ -322,7 +324,7 @@ class _MarketDetailPageState extends State<MarketDetailPage> {
                 const SizedBox(height: 8),
                 if (_market['name_en'] != null || _market['name_am'] != null)
                   Text(
-                    '${_market['name_en'] ?? 'English name pending'} • ${_market['name_am'] ?? 'የአማርኛ ስም ይጠበቃል'}',
+                    '${_market['name_en'] ?? marketString(context, en: 'English name pending', am: 'የእንግሊዝኛ ስም ይጠበቃል', mdy: '')} • ${_market['name_am'] ?? 'የአማርኛ ስም ይጠበቃል'}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 const SizedBox(height: 16),
@@ -355,12 +357,31 @@ class _MarketDetailPageState extends State<MarketDetailPage> {
                   )
                 else
                   _mapFallback(context, null, null),
-                if (latitude != null && longitude != null)
+                if (latitude != null && longitude != null) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.directions_outlined),
+                        label: Text(marketString(context, en: 'Open interactive map', am: 'በይነተገናኝ ካርታ ክፈት', mdy: '')),
+                        onPressed: () async {
+                          final opened = await MarketMapLauncher.open(latitude: latitude, longitude: longitude);
+                          if (!opened && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              content: Text(marketString(context, en: 'Could not open the map. Check your internet connection.', am: 'ካርታውን መክፈት አልተቻለም። የኢንተርኔት ግንኙነትዎን ያረጋግጡ።', mdy: '')),
+                            ));
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: SelectableText('$latitude, $longitude',
                       style: Theme.of(context).textTheme.bodySmall),
                   ),
+                ],
               ],
             ),
     );
