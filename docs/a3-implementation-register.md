@@ -102,3 +102,68 @@ These items must not be marked complete without implementation and evidence:
 - Flutter includes a searchable seven-day market calendar with weekday filtering and a separate read-only SQLite schedule cache with offline fallback and last-updated display.
 - Synthetic backend tests cover market search, date-window behavior, invalid date ranges and administrator audit retrieval. Migration tests assert all eight exact market/day mappings, new schema columns and a downgrade/re-upgrade seed cycle. Admin build/tests and Flutter analysis/tests still require exact-current-head CI.
 - No production migration, merge, deployment, commercial activation or paid service is authorized.
+
+
+---
+
+## A3 exact-head reconciliation and implementation disposition evidence — 2026-11-29
+
+This addendum supersedes earlier branch-head, CI-run and unresolved-scope snapshots in this register where they conflict. Historical entries remain historical evidence; they are not the current branch baseline.
+
+### Branch ancestry reconciliation
+
+The frozen A2 baseline remains `main` at `1e0dc04d66b0b80b29ce81b28084c1d8211ce708`. Read-only commit comparisons establish that the current implementation branch is a descendant of the A2 baseline and retains the intervening implementation histories:
+
+| Historical workstream | Reconciled reference | Relationship to current head |
+|---|---|---|
+| A3 foundation / PR #1 | `76cce6dbeb817bb03be12d8b3dfb0980c8c9fae5` | Ancestor; PR #1 remains draft and unmerged |
+| UI listing cards | `fea8386b8ba492d8dc5b86a124b1f39fe3f2c177` | Ancestor; current head is 226 commits ahead |
+| Customer-platform corrective branch | `8b09426e0a29c3fa45023c5d839b262479df6879` | Ancestor; current head is 224 commits ahead |
+| Customer-platform code baseline | `43859dbfc49e3d6f0b7e22cdc949a77b66e47f61` | Direct parent of the roadmap-only commit; current head is 1 commit ahead |
+
+The UI listing branch is itself an ancestor of the corrective branch (2 commits ahead from the UI reference). The corrective branch is an ancestor of the customer-platform implementation line. No cherry-pick, rebase, branch replacement or history rewrite is required. The current feature line preserves these histories; do not merge PR #1 separately or move the frozen `main` baseline as part of this disposition.
+
+### Exact current-head CI — run #1167
+
+- Branch: `feat/customer-platform-foundation`
+- Exact head: `9ee7fd775af2fa5e3d7d5d59450d3103c61343a0`
+- Run: [#1167](https://github.com/akefadaka-git/south-omo-market/actions/runs/46218274892) — SUCCESS, all required jobs completed.
+- Backend: Ruff PASS; 102 regression tests passed; PostgreSQL migration/audit integration 2 passed; S3-compatible storage integration 3 passed. PostgreSQL append-only audit mutation attempts were rejected as expected.
+- Admin: locked install PASS; dependency audit reported 0 vulnerabilities; TypeScript/Vite production build PASS; 2 test files / 4 tests passed.
+- Flutter mobile: enforced-lock dependency resolution PASS; `flutter analyze --no-fatal-infos` PASS; 45 tests passed.
+- Android staging: HTTPS staging configuration and API/database readiness checks PASS; split debug APKs built and uploaded for all three ABIs. These are staging/debug artifacts, not production-signed releases.
+- Android production release: SKIPPED by the configured release gate. This is not a failure and is not production-release evidence.
+
+### Staging artifact inventory
+
+| ABI | Artifact ID | Size (bytes) | GitHub ZIP SHA-256 |
+|---|---:|---:|---|
+| ARM64-v8a | `15292677321` | 44,487,473 | `1c5bad991c828974f5a7b424eca3680abbbadeee740fabd38e3f1b7728862960` |
+| ARM 32-bit (armeabi-v7a) | `15292323065` | 38,997,065 | `7324407d756ea92564479ad56901c91ba1379e1a60f074e479fe1b9ee01b135e` |
+| x86-64 | `15292357931` | 40,345,928 | `49751710d6ad960695d7728bedc4c19d811b50046a7070f00555d2e23048802b` |
+
+All three artifacts belong to run #1167 and exact head `9ee7fd775af2fa5e3d7d5d59450d3103c61343a0`; GitHub retention is 14 days. No production signing key or production APK was created.
+
+### Reconciliation of the remaining MVP engineering scope
+
+The existing A3 remaining-scope resolution and A4 register were reconciled against the current implementation record and exact-head run. The current records identify no outstanding reproducible core-MVP code defect or unimplemented in-scope engineering item that should be fabricated as new work. The following are dispositions, not silent omissions:
+
+- Core marketplace engineering already present: Amharic-first/English-secondary Android shell; public discovery/search/filter/sort/pagination; buyer/seller identity and listing lifecycle; inquiry/inbox; offline drafts and synchronization; category catalogue and typed listing attributes; market directory and owner-provided weekly market schedule; moderation, reporting, complaints, audit, suspension/reinstatement; owner-governed provider/advertising workflows; consent-controlled candidate workflows; backend/admin/mobile build and regression gates.
+- The isolated synthetic migration objective is evidenced by the CI PostgreSQL service-container migration-chain/audit integration tests (2 passed in run #1167). A separate Neon migration is not required to prove this objective and must not be used as a substitute for Ethiopia data-residency evidence.
+- Seller phone ownership verification remains blocked on a durable, genuinely no-cost live SMS delivery agreement. No simulated OTP or false verified state is permitted.
+- Production media persistence remains blocked on an approved Ethiopia-located storage solution, credentials, and successful backup/restore evidence. Provider-neutral adapter and synthetic S3 integration tests do not satisfy residency or operational recovery.
+- Private intelligence/IROKA integration remains optional, disabled and outside the MVP core until an approved provider contract/interface exists.
+- Physical-device runtime, TalkBack/accessibility, complete buyer-to-seller-to-admin staging journey, field validation, and security/privacy acceptance are A4 acceptance work, not unfinished A3 coding.
+- Privacy/legal documentation, Ethiopia residency for database/storage/logs/backups, production signing and production activation remain A5/external release prerequisites. Current Singapore-hosted test services remain synthetic-only.
+
+The old Neon-branch verification line and earlier CI snapshots above are historical and are superseded by the verified isolated CI PostgreSQL evidence and exact-head run #1167. This does not authorize any shared or production database migration.
+
+### Stage separation
+
+- A1: VERIFIED-CLOSED.
+- A2: VERIFIED-CLOSED; frozen `main` remains `1e0dc04d66b0b80b29ce81b28084c1d8211ce708`.
+- A3 engineering implementation: disposition recorded separately in `docs/product/SOM-P3-A3-IMPLEMENTATION-DISPOSITION-001.md`.
+- A4: OPEN / NOT ACCEPTED; the separate A4 acceptance register remains authoritative for physical-device, accessibility, end-to-end, field, security, privacy and legal acceptance.
+- A5: NOT AUTHORIZED / NOT STARTED.
+
+No merge, PR closure, main modification, production migration, production signing, deployment, payment activation, paid-provider commitment or commercial launch is authorized by this register update.
