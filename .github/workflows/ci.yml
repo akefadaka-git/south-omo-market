@@ -108,6 +108,47 @@ jobs:
       - name: Generate Android platform scaffold
         working-directory: mobile
         run: flutter create --platforms=android --org=et.southomomarket --no-pub .
+      - name: Install native OpenStreetMap URL bridge
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          activity_file="$(find android/app/src/main/kotlin -name MainActivity.kt -print -quit)"
+          test -n "$activity_file"
+          package_name="$(sed -n 's/^package[[:space:]]\+//p' "$activity_file" | head -n 1)"
+          cat > "$activity_file" <<EOF
+          package $package_name
+
+          import android.content.Intent
+          import android.net.Uri
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+
+          class MainActivity : FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "south_omo_market/maps")
+                      .setMethodCallHandler { call, result ->
+                          if (call.method != "openUrl") {
+                              result.notImplemented()
+                          } else {
+                              val url = call.argument<String>("url")
+                              if (url == null || !url.startsWith("https://www.openstreetmap.org/")) {
+                                  result.error("invalid_url", "Only OpenStreetMap URLs are allowed", null)
+                              } else {
+                                  try {
+                                      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                      result.success(true)
+                                  } catch (error: Exception) {
+                                      result.error("open_failed", "Could not open the map", null)
+                                  }
+                              }
+                          }
+                      }
+              }
+          }
+          EOF
       - name: Resolve Flutter dependencies from committed lock
         working-directory: mobile
         run: flutter pub get --enforce-lockfile
@@ -201,6 +242,47 @@ jobs:
       - name: Generate Android platform scaffold
         working-directory: mobile
         run: flutter create --platforms=android --org=et.southomomarket --no-pub .
+      - name: Install native OpenStreetMap URL bridge
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          activity_file="$(find android/app/src/main/kotlin -name MainActivity.kt -print -quit)"
+          test -n "$activity_file"
+          package_name="$(sed -n 's/^package[[:space:]]\+//p' "$activity_file" | head -n 1)"
+          cat > "$activity_file" <<EOF
+          package $package_name
+
+          import android.content.Intent
+          import android.net.Uri
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+
+          class MainActivity : FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "south_omo_market/maps")
+                      .setMethodCallHandler { call, result ->
+                          if (call.method != "openUrl") {
+                              result.notImplemented()
+                          } else {
+                              val url = call.argument<String>("url")
+                              if (url == null || !url.startsWith("https://www.openstreetmap.org/")) {
+                                  result.error("invalid_url", "Only OpenStreetMap URLs are allowed", null)
+                              } else {
+                                  try {
+                                      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                      result.success(true)
+                                  } catch (error: Exception) {
+                                      result.error("open_failed", "Could not open the map", null)
+                                  }
+                              }
+                          }
+                      }
+              }
+          }
+          EOF
       - name: Resolve Flutter dependencies from committed lock
         working-directory: mobile
         run: flutter pub get --enforce-lockfile
