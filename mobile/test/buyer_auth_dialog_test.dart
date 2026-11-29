@@ -176,4 +176,45 @@ void main() {
     expect(loginRequested, isTrue);
     client.close();
   });
+
+  testWidgets('registration maps FastAPI validation details to visible Amharic field errors', (tester) async {
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/locations') || request.url.path.endsWith('/markets')) {
+        return http.Response('[]', 200);
+      }
+      if (request.url.path.endsWith('/auth/register')) {
+        return http.Response(jsonEncode({
+          'detail': [
+            {'type': 'string_too_short', 'loc': ['body', 'password'], 'msg': 'String should have at least 6 characters'},
+          ],
+        }), 422, headers: {'content-type': 'application/json'});
+      }
+      return http.Response('Not found', 404);
+    });
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('am'),
+      supportedLocales: const [Locale('am'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: Scaffold(body: Builder(builder: (context) => TextButton(
+        onPressed: () => showDialog<String>(context: context, builder: (_) =>
+          BuyerAuthDialog(apiBaseUrl: 'https://market.example.test/api/v1', client: client)),
+        child: const Text('Open'),
+      ))),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('buyer-registration-toggle')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('buyer-display-name')), 'ሙከራ');
+    await tester.enterText(find.byKey(const Key('buyer-phone')), '+251900000903');
+    await tester.enterText(find.byKey(const Key('buyer-password')), '123');
+    await tester.tap(find.byKey(const Key('buyer-register-submit')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('የይለፍ ቃል: ቢያንስ 6 ቁምፊዎች ያስፈልጋሉ።'), findsOneWidget);
+    expect(find.text('ከታች በቀይ የተጠቆሙትን መስኮች ያስተካክሉ።'), findsOneWidget);
+    client.close();
+  });
+
 }
