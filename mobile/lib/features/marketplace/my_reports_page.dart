@@ -40,7 +40,7 @@ class _MyReportsPageState extends State<MyReportsPage> {
         headers: {'Authorization': 'Bearer ${widget.accessToken}'},
       );
       if (response.statusCode != 200) {
-        throw Exception('Could not load reports (${response.statusCode}).');
+        throw Exception(marketString(context, en: 'Could not load reports (${response.statusCode}).', am: 'ሪፖርቶችን መጫን አልተቻለም (${response.statusCode})።', mdy: ''));
       }
       final rows = jsonDecode(response.body) as List<dynamic>;
       if (!mounted) return;
