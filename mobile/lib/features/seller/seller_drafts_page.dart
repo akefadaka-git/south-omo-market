@@ -148,7 +148,15 @@ class _SellerDraftsPageState extends State<SellerDraftsPage> {
   }
 
   String _attributeLabel(Map<String, dynamic> definition) {
-    final raw = (definition['label'] ?? definition['name'] ?? definition['key'] ?? '').toString();
+    final isAmharic = Localizations.localeOf(context).languageCode == 'am';
+    final localized = isAmharic
+        ? (definition['label_am'] ?? definition['name_am'])
+        : (definition['label_en'] ?? definition['name_en']);
+    final raw = (localized ?? definition['label'] ?? definition['name'] ?? definition['key'] ?? '').toString();
+    if (raw.isEmpty) return '';
+    if (isAmharic && localized == null) {
+      return raw.replaceAll('_', ' ');
+    }
     return raw.replaceAll('_', ' ').split(' ').map((part) =>
       part.isEmpty ? part : '${part[0].toUpperCase()}${part.substring(1)}').join(' ');
   }
