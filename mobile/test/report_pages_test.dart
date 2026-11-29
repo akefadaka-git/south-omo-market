@@ -139,6 +139,7 @@ void main() {
     expect(find.text('Synthetic listing remains visible'), findsOneWidget);
     final errorFinder = find.textContaining('Report could not be submitted (503).');
     expect(errorFinder, findsOneWidget);
+    expect(find.byKey(const Key('listing-detail-error')), findsOneWidget);
     expect(
       tester.getSemantics(errorFinder).getSemanticsData().hasFlag(SemanticsFlag.isLiveRegion),
       isTrue,
