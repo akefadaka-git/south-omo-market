@@ -185,7 +185,7 @@ void main() {
       if (request.url.path.endsWith('/auth/register')) {
         return http.Response(jsonEncode({
           'detail': [
-            {'type': 'string_too_short', 'loc': ['body', 'password'], 'msg': 'String should have at least 6 characters'},
+            {'type': 'string_too_short', 'loc': ['body', 'phone_number'], 'msg': 'Phone number format is invalid'},
           ],
         }), 422, headers: {'content-type': 'application/json'});
       }
@@ -209,10 +209,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('buyer-display-name')), 'ሙከራ');
     await tester.enterText(find.byKey(const Key('buyer-phone')), '+251900000903');
-    await tester.enterText(find.byKey(const Key('buyer-password')), '123');
+    await tester.enterText(find.byKey(const Key('buyer-password')), '123456');
     await tester.tap(find.byKey(const Key('buyer-register-submit')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('የይለፍ ቃል: ቢያንስ 6 ቁምፊዎች ያስፈልጋሉ።'), findsOneWidget);
+    expect(find.textContaining('ስልክ ቁጥር: ትክክለኛ የኢትዮጵያ ሞባይል ቁጥር ያስገቡ።'), findsOneWidget);
     expect(find.text('ከታች በቀይ የተጠቆሙትን መስኮች ያስተካክሉ።'), findsOneWidget);
     client.close();
   });
