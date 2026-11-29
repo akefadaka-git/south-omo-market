@@ -113,7 +113,7 @@ void main() {
       }
       if (request.url.path.endsWith('/reports') && request.method == 'POST') {
         reportPostSent = true;
-        return http.Response(jsonEncode({'detail': 'Report service temporarily unavailable.'}), 503);
+        return http.Response(jsonEncode({'detail': 'Report could not be submitted (503).'}), 503);
       }
       return http.Response('Not found', 404);
     });
