@@ -125,7 +125,7 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
       );
       if (response.statusCode != 201) {
         final detail = (jsonDecode(response.body) as Map<String, dynamic>)['detail'];
-        throw Exception(detail is String ? detail : 'Report could not be submitted (${response.statusCode}).');
+        throw Exception(marketString(context, en: 'Report could not be submitted (${response.statusCode}).', am: 'ሪፖርቱን መላክ አልተቻለም (${response.statusCode})።', mdy: ''));
       }
       if (mounted) setState(() => _notice = marketString(context, en: 'Report submitted. You can follow its status in My reports.', am: 'ሪፖርቱ ተልኳል። ሁኔታውን በሪፖርቶቼ ውስጥ መከታተል ይችላሉ።', mdy: ''));
     } catch (error) {
