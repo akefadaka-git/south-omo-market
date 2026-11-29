@@ -382,6 +382,8 @@ jobs:
                   raise AssertionError(f"{label}: expected HTTP {wanted}, received HTTP {actual}")
               print(f"PASS {label}: HTTP {actual}")
 
+          failures = []
+
           def exercise_account(account_type):
               # 8 random digits keep each run isolated while remaining in the
               # API's accepted Ethiopian +2519 mobile-number format.
@@ -397,8 +399,12 @@ jobs:
 
               status, created = request("POST", "/auth/register", payload)
               expect(status, 201, account_type + " registration")
-              if not isinstance(created, dict) or created.get("account_type") != account_type:
-                  raise AssertionError(account_type + " registration response did not preserve account_type")
+              if not isinstance(created, dict):
+                  failures.append(account_type + " registration response was not a JSON object")
+                  print("FAIL " + account_type + " registration response shape")
+              elif created.get("account_type") != account_type:
+                  failures.append(account_type + " response account_type mismatch")
+                  print("FAIL " + account_type + " response account_type:", repr(created.get("account_type")), "fields:", sorted(created))
 
               status, _ = request("POST", "/auth/register", payload)
               expect(status, 409, account_type + " duplicate registration")
@@ -444,5 +450,7 @@ jobs:
           for kind in ("buyer", "merchant"):
               exercise_account(kind)
 
+          if failures:
+              raise AssertionError("Staging registration/session acceptance failures: " + "; ".join(failures))
           print("PASS staging registration/session acceptance: buyer and merchant flows complete")
           PY
