@@ -193,16 +193,16 @@ class _MarketplaceHomePageState extends State<MarketplaceHomePage> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: marketString(context, en: 'Password (minimum 6 characters)', am: 'የይለፍ ቃል (ቢያንስ 6 ፊደላት)', mdy: ''),
+                      labelText: marketString(context, en: 'Password (minimum 6 characters)', am: 'የይለፍ ቃል (ቢያንስ 6 ቁምፊዎች)', mdy: ''),
                       prefixIcon: const Icon(Icons.lock_outline_rounded),
                       suffixIcon: IconButton(
-                        tooltip: _obscurePassword ? 'Show password' : 'Hide password',
+                        tooltip: _obscurePassword ? marketString(context, en: 'Show password', am: 'የይለፍ ቃሉን አሳይ', mdy: '') : marketString(context, en: 'Hide password', am: 'የይለፍ ቃሉን ደብቅ', mdy: ''),
                         onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                         icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                       ),
                     ),
                     validator: (value) =>
-                        value == null || value.length < 6 ? marketString(context, en: 'Password must be at least 6 characters', am: 'የይለፍ ቃሉ ቢያንስ 6 ፊደላት መሆን አለበት', mdy: '') : null,
+                        value == null || value.length < 6 ? marketString(context, en: 'Password must be at least 6 characters', am: 'የይለፍ ቃሉ ቢያንስ 6 ቁምፊዎች መሆን አለበት', mdy: '') : null,
                   ),
                   const SizedBox(height: 12),
                   TextButton(
