@@ -21,6 +21,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
   bool _busy = false;
   bool _loadingOptions = false;
   String? _error;
+  final Map<String, String> _fieldErrors = {};
   String? _optionsError;
   String? _preferredLocationId;
   String? _preferredMarketId;
@@ -66,61 +67,49 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
 
   String _apiError(http.Response response) {
     final isAmharic = Localizations.localeOf(context).languageCode == 'am';
+    _fieldErrors.clear();
     try {
       final body = jsonDecode(response.body);
       if (body is Map<String, dynamic>) {
-        final error = body['error'];
-        if (error is Map<String, dynamic>) {
-          final fields = error['field_errors'];
-          if (fields is Map<String, dynamic> && fields.isNotEmpty) {
-            final first = fields.entries.first;
-            final field = first.key.toString();
-            if (isAmharic) {
-              const labels = {
-                'phone_number': 'ስልክ ቁጥር',
-                'display_name': 'ሙሉ ስም',
-                'password': 'የይለፍ ቃል',
-                'preferred_location_id': 'የሚመርጡት አካባቢ',
-                'preferred_market_id': 'የሚመርጡት ገበያ',
-                'account_type': 'የመለያ አይነት',
-              };
-              return (labels[field] ?? 'የመረጃ መስክ') + ' ያስተካክሉ።';
-            }
-            return field + ': ' + first.value.toString();
-          }
-          final message = error['message']?.toString();
-          if (response.statusCode == 422 && isAmharic) {
-            if (message?.contains('Preferred locality') ?? false) return 'የመረጡት አካባቢ አልተገኘም ወይም ንቁ አይደለም። እንደገና ይምረጡ።';
-            if (message?.contains('Preferred market must be active') ?? false) return 'የመረጡት ገበያ ንቁ አይደለም።';
-            if (message?.contains('does not belong') ?? false) return 'የመረጡት ገበያ ከአካባቢው ጋር አይዛመድም።';
-            if (message?.contains('Phone number format') ?? false) return 'የስልክ ቁጥሩን ቅርጽ ያረጋግጡ።';
-            return 'ያስገቡት መረጃ ትክክል አይደለም። እባክዎ የተጠቆሙትን መስኮች ያስተካክሉ።';
-          }
-          if (message != null && message.isNotEmpty) return message;
-        }
         final detail = body['detail'];
-        if (detail is String) {
+        if (detail is List) {
+          const en = {'phone_number':'Phone number','display_name':'Full name','password':'Password','preferred_location_id':'Preferred area','preferred_market_id':'Preferred market','preferred_language':'Preferred language','account_type':'Account type'};
+          const am = {'phone_number':'ስልክ ቁጥር','display_name':'ሙሉ ስም','password':'የይለፍ ቃል','preferred_location_id':'የሚመርጡት አካባቢ','preferred_market_id':'የሚመርጡት ገበያ','preferred_language':'ተመራጭ ቋንቋ','account_type':'የመለያ አይነት'};
+          for (final item in detail) {
+            if (item is! Map || item['loc'] is! List) continue;
+            final loc = item['loc'] as List;
+            if (loc.isEmpty) continue;
+            final field = loc.last.toString();
+            if (!en.containsKey(field)) continue;
+            final msg = item['msg']?.toString() ?? '';
+            final reason = msg.contains('at least') || msg.contains('min_length')
+                ? (isAmharic ? 'ቢያንስ 6 ቁምፊዎች ያስፈልጋሉ።' : 'Must contain at least 6 characters.')
+                : field == 'phone_number'
+                    ? (isAmharic ? 'ትክክለኛ የኢትዮጵያ ሞባይል ቁጥር ያስገቡ።' : 'Enter a valid Ethiopian mobile number.')
+                    : field == 'display_name'
+                        ? (isAmharic ? 'ሙሉ ስም ያስገቡ።' : 'Enter your full name.')
+                        : (isAmharic ? 'ይህን ምርጫ ያረጋግጡ።' : 'Check this selection.');
+            _fieldErrors[field] = (isAmharic ? am[field] : en[field])! + ': ' + reason;
+          }
+          if (_fieldErrors.isNotEmpty) return isAmharic ? 'ከታች በቀይ የተጠቆሙትን መስኮች ያስተካክሉ።' : 'Correct the fields marked below.';
+          return isAmharic ? 'የምዝገባ መረጃው አልተቀበለም። እባክዎ መረጃውን ያረጋግጡ።' : 'The registration request was rejected. Check the information and try again.';
+        }
+        if (detail is String && detail.isNotEmpty) {
           if (isAmharic) {
             if (detail.contains('Preferred locality')) return 'የመረጡት አካባቢ አልተገኘም ወይም ንቁ አይደለም። እንደገና ይምረጡ።';
             if (detail.contains('Preferred market must be active')) return 'የመረጡት ገበያ ንቁ አይደለም።';
             if (detail.contains('does not belong')) return 'የመረጡት ገበያ ከአካባቢው ጋር አይዛመድም።';
             if (detail.contains('Phone number format')) return 'የስልክ ቁጥሩን ቅርጽ ያረጋግጡ።';
+            if (detail.contains('already registered')) return 'ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል።';
           }
           return detail;
         }
       }
-    } catch (_) {
-      // A malformed/non-JSON error body receives the safe status fallback below.
-    }
-    if (response.statusCode == 409) {
-      return isAmharic ? 'ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል። ወደ መግቢያ ይመለሱ።' : 'That phone number is already registered. Choose sign in.';
-    }
-    if (response.statusCode == 422) {
-      return isAmharic ? 'ምዝገባው አልተሳካም። የገቡትን መረጃ ያረጋግጡ።' : 'Registration data is invalid. Review the highlighted fields.';
-    }
-    return isAmharic ? 'ምዝገባው አልተሳካም (${response.statusCode})።' : 'Registration failed (${response.statusCode}).';
+    } catch (_) {}
+    if (response.statusCode == 409) return isAmharic ? 'ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል። ወደ መግቢያ ይመለሱ።' : 'That phone number is already registered. Choose sign in.';
+    if (response.statusCode == 422) return isAmharic ? 'ምዝገባው አልተሳካም። የስልክ ቁጥር፣ ሙሉ ስም እና የይለፍ ቃልዎን ያረጋግጡ።' : 'Registration was rejected. Check the phone number, full name, and password.';
+    return (isAmharic ? 'ምዝገባው አልተሳካም (' : 'Registration failed (') + response.statusCode.toString() + ').';
   }
-
 
   String _registrationTitle(BuildContext context) {
     switch (_accountType) {
@@ -145,7 +134,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
       setState(() => _error = marketString(context, en: 'Enter a valid phone number, password (at least 6 characters), and display name when registering. Area selection is optional.', am: 'ትክክለኛ ስልክ ቁጥር፣ ቢያንስ 6 ፊደላት ያለው የይለፍ ቃል እና ሲመዘገቡ የሚታይ ስም ያስገቡ። አካባቢ መምረጥ አማራጭ ነው።', mdy: ''));
       return;
     }
-    setState(() { _busy = true; _error = null; });
+    setState(() { _busy = true; _error = null; _fieldErrors.clear(); });
     try {
       final base = widget.apiBaseUrl;
       if (_register) {
@@ -205,7 +194,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
         isExpanded: true,
         dropdownColor: Colors.white,
         style: const TextStyle(color: MarketPalette.ink, fontSize: 16, fontWeight: FontWeight.w600),
-        decoration: InputDecoration(labelText: marketString(context, en: 'Register as', am: 'የመለያ አይነት', mdy: '')),
+        decoration: InputDecoration(labelText: marketString(context, en: 'Register as', am: 'የመለያ አይነት', mdy: ''), errorText: _fieldErrors['account_type']),
         items: [
           DropdownMenuItem(value: 'buyer', child: Text(marketString(context, en: 'Buyer', am: 'ገዢ', mdy: ''))),
           DropdownMenuItem(value: 'merchant', child: Text(marketString(context, en: 'Merchant / Seller', am: 'ነጋዴ / ሻጭ', mdy: ''))),
@@ -218,7 +207,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
       ),
       if (_register) const SizedBox(height: 10),
       if (_register) TextField(key: const Key('buyer-display-name'), controller: _name,
-        decoration: InputDecoration(labelText: marketString(context, en: 'Full name', am: 'ሙሉ ስም', mdy: ''), prefixIcon: Icon(Icons.person_outline))),
+        decoration: InputDecoration(labelText: marketString(context, en: 'Full name', am: 'ሙሉ ስም', mdy: ''), prefixIcon: Icon(Icons.person_outline), errorText: _fieldErrors['display_name'])),
       if (_register) ...[
         const SizedBox(height: 10),
         if (_loadingOptions) const LinearProgressIndicator(),
@@ -234,7 +223,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
           menuMaxHeight: 360,
           style: const TextStyle(color: MarketPalette.ink, fontSize: 16, fontWeight: FontWeight.w600),
           iconEnabledColor: MarketPalette.forest,
-          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred area (optional)', am: 'የሚመርጡት አካባቢ (አማራጭ)', mdy: '')),
+          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred area (optional)', am: 'የሚመርጡት አካባቢ (አማራጭ)', mdy: ''), errorText: _fieldErrors['preferred_location_id']),
           items: _locations.map((row) => DropdownMenuItem<String>(
             key: ValueKey('buyer-location-option-${row['id']}'),
             value: row['id'] as String,
@@ -255,7 +244,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
           menuMaxHeight: 360,
           style: const TextStyle(color: MarketPalette.ink, fontSize: 16, fontWeight: FontWeight.w600),
           iconEnabledColor: MarketPalette.forest,
-          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred market (optional)', am: 'ተመራጭ ገበያ (አማራጭ)', mdy: '')),
+          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred market (optional)', am: 'ተመራጭ ገበያ (አማራጭ)', mdy: ''), errorText: _fieldErrors['preferred_market_id']),
           items: _markets.where((row) => _preferredLocationId == null ||
               row['location_id'] == null || row['location_id'] == _preferredLocationId)
             .map((row) => DropdownMenuItem<String>(
@@ -273,7 +262,7 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
           menuMaxHeight: 240,
           style: const TextStyle(color: MarketPalette.ink, fontSize: 16, fontWeight: FontWeight.w600),
           iconEnabledColor: MarketPalette.forest,
-          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred language', am: 'ተመራጭ ቋንቋ', mdy: '')),
+          decoration: InputDecoration(labelText: marketString(context, en: 'Preferred language', am: 'ተመራጭ ቋንቋ', mdy: ''), errorText: _fieldErrors['preferred_language']),
           items: [
             DropdownMenuItem(value: 'am', child: Text('አማርኛ')),
             DropdownMenuItem(value: 'en', child: Text('English')),
@@ -282,9 +271,9 @@ class _BuyerAuthDialogState extends State<BuyerAuthDialog> {
         ),
       ],
       TextField(key: const Key('buyer-phone'), controller: _phone, keyboardType: TextInputType.phone,
-        decoration: InputDecoration(labelText: marketString(context, en: 'Phone number', am: 'ስልክ ቁጥር', mdy: ''), prefixIcon: Icon(Icons.phone_outlined))),
+        decoration: InputDecoration(labelText: marketString(context, en: 'Phone number', am: 'ስልክ ቁጥር', mdy: ''), prefixIcon: Icon(Icons.phone_outlined), errorText: _fieldErrors['phone_number'])),
       TextField(key: const Key('buyer-password'), controller: _password, obscureText: true,
-        decoration: InputDecoration(labelText: marketString(context, en: 'Password (minimum 6 characters)', am: 'የይለፍ ቃል (ቢያንስ 6 ፊደላት)', mdy: ''), prefixIcon: Icon(Icons.lock_outline))),
+        decoration: InputDecoration(labelText: marketString(context, en: 'Password (minimum 6 characters)', am: 'የይለፍ ቃል (ቢያንስ 6 ቁምፊዎች)', mdy: ''), prefixIcon: Icon(Icons.lock_outline), errorText: _fieldErrors['password'])),
       if (_error != null) Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
