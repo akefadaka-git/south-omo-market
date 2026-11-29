@@ -315,3 +315,125 @@ jobs:
           path: mobile/build/app/outputs/flutter-apk/app-x86_64-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+
+  staging-registration-session:
+    name: Live staging registration and session acceptance
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feat/customer-platform-foundation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      STAGING_API_BASE_URL: ${{ vars.STAGING_API_BASE_URL }}
+    steps:
+      - name: Validate staging API configuration
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("STAGING_API_BASE_URL", "").strip()
+          parsed = urlparse(value)
+          if parsed.scheme != "https" or not parsed.netloc or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+              raise SystemExit("STAGING_API_BASE_URL must be a configured HTTPS origin")
+          print("Staging origin configuration: valid")
+          PY
+      - name: Run synthetic buyer and seller registration/session suite
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import secrets
+          import urllib.error
+          import urllib.request
+
+          BASE = os.environ["STAGING_API_BASE_URL"].rstrip("/") + "/api/v1"
+
+          def request(method, path, payload=None, token=None):
+              headers = {"Accept": "application/json"}
+              data = None
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(payload).encode()
+              if token:
+                  headers["Authorization"] = "Bearer " + token
+              req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      raw = response.read()
+                      return response.status, json.loads(raw) if raw else None
+              except urllib.error.HTTPError as error:
+                  raw = error.read()
+                  try:
+                      body = json.loads(raw) if raw else None
+                  except json.JSONDecodeError:
+                      body = {"unparsed_error": raw[:300].decode(errors="replace")}
+                  return error.code, body
+
+          def expect(actual, wanted, label):
+              if actual != wanted:
+                  raise AssertionError(f"{label}: expected HTTP {wanted}, received HTTP {actual}")
+              print(f"PASS {label}: HTTP {actual}")
+
+          def exercise_account(account_type):
+              # 8 random digits keep each run isolated while remaining in the
+              # API's accepted Ethiopian +2519 mobile-number format.
+              phone = "+2519" + f"{secrets.randbelow(100_000_000):08d}"
+              password = "S0M-test-" + secrets.token_urlsafe(12)
+              payload = {
+                  "phone_number": phone,
+                  "display_name": "Synthetic " + account_type.title() + " CI",
+                  "password": password,
+                  "preferred_language": "am",
+                  "account_type": account_type,
+              }
+
+              status, created = request("POST", "/auth/register", payload)
+              expect(status, 201, account_type + " registration")
+              if not isinstance(created, dict) or created.get("account_type") != account_type:
+                  raise AssertionError(account_type + " registration response did not preserve account_type")
+
+              status, _ = request("POST", "/auth/register", payload)
+              expect(status, 409, account_type + " duplicate registration")
+
+              invalid = dict(payload, phone_number="not-a-valid-phone")
+              status, _ = request("POST", "/auth/register", invalid)
+              expect(status, 422, account_type + " invalid phone validation")
+
+              status, _ = request("POST", "/auth/login", {
+                  "phone_number": phone, "password": "incorrect-password",
+              })
+              expect(status, 401, account_type + " invalid credentials")
+
+              status, login = request("POST", "/auth/login", {
+                  "phone_number": phone, "password": password,
+              })
+              expect(status, 200, account_type + " login")
+              token = login.get("access_token") if isinstance(login, dict) else None
+              if not token:
+                  raise AssertionError(account_type + " login returned no access token")
+
+              status, profile = request("GET", "/customers/me", token=token)
+              expect(status, 200, account_type + " authenticated profile/session")
+              if not isinstance(profile, dict):
+                  raise AssertionError(account_type + " profile response was not JSON object")
+
+              status, _ = request("POST", "/auth/logout", token=token)
+              expect(status, 204, account_type + " logout")
+
+              status, _ = request("GET", "/customers/me", token=token)
+              expect(status, 401, account_type + " revoked session rejected")
+
+              status, renewed = request("POST", "/auth/login", {
+                  "phone_number": phone, "password": password,
+              })
+              expect(status, 200, account_type + " re-login after logout")
+              renewed_token = renewed.get("access_token") if isinstance(renewed, dict) else None
+              if not renewed_token:
+                  raise AssertionError(account_type + " re-login returned no access token")
+              status, _ = request("GET", "/customers/me", token=renewed_token)
+              expect(status, 200, account_type + " renewed session persists across requests")
+
+          for kind in ("buyer", "merchant"):
+              exercise_account(kind)
+
+          print("PASS staging registration/session acceptance: buyer and merchant flows complete")
+          PY
