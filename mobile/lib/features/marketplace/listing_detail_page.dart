@@ -223,6 +223,29 @@ class _ListingDetailPageState extends State<ListingDetailPage> {
                   child: Text(marketString(context, en: 'My reports', am: 'ሪፖርቶቼ', mdy: '')),
                 ),
               ]),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _error!,
+                      key: const Key('listing-detail-error'),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
+                  ),
+                ),
+              if (_notice != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _notice!,
+                      key: const Key('listing-detail-notice'),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 24),
               Text(marketString(context, en: 'Contact seller', am: 'ሻጩን ያነጋግሩ', mdy: ''), style: Theme.of(context).textTheme.titleLarge),
               Text(marketString(context, en: 'Sign in or create an account to send an inquiry. Choose whether the seller may see your registered phone number.', am: 'ጥያቄ ለመላክ ይግቡ ወይም መለያ ይፍጠሩ። ሻጩ የተመዘገበውን ስልክ ቁጥርዎን ማየት እንዲችል ወይም እንዳይችል ይምረጡ።', mdy: '')),
