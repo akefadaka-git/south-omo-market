@@ -137,7 +137,7 @@ void main() {
 
     expect(reportPostSent, isTrue, reason: 'The report form must submit before the simulated API failure is asserted.');
     expect(find.text('Synthetic listing remains visible'), findsOneWidget);
-    final errorFinder = find.textContaining('Report service temporarily unavailable.');
+    final errorFinder = find.textContaining('Report could not be submitted (503).');
     expect(errorFinder, findsOneWidget);
     expect(
       tester.getSemantics(errorFinder).getSemanticsData().hasFlag(SemanticsFlag.isLiveRegion),
